@@ -65,6 +65,7 @@ const SYSTEM: Section = (
     &[
         (": / Ctrl-P", "command palette"),
         ("s", "share capture QR"),
+        ("Enter", "open url: in browser"),
         ("? / ,", "help / settings"),
         ("q", "quit"),
     ],

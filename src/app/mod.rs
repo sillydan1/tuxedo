@@ -451,6 +451,19 @@ impl App {
         }
     }
 
+    /// Link to open for the task under the cursor (see
+    /// `browser::url_for_task`). Read-only, so it works in Archive view too.
+    /// Flashes a hint when the task has no link.
+    pub fn url_for_current(&mut self) -> Option<String> {
+        let url = self
+            .cur_task()
+            .and_then(|task| crate::browser::url_for_task(&task.raw));
+        if url.is_none() && self.cur_task().is_some() {
+            self.flash("no url on current task");
+        }
+        url
+    }
+
     /// Pump archive state (startup loader + external `done.txt` edits). Returns
     /// true when the visible archive changed, so the caller redraws. Refreshes
     /// the visible cache when the Archive view is active.

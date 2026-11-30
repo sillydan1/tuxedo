@@ -334,7 +334,7 @@ Custom bindings are checked before the defaults. The default bindings remain
 available unless the same key or two-key chord is bound to another action in
 the file. Action names are snake_case, matching the names in the command
 palette where possible: `toggle_complete`, `pick_project`,
-`add_note`, `edit_note`, `open_theme_picker`, and so on. Key names can be single characters, two-key
+`add_note`, `edit_note`, `open_url`, `open_theme_picker`, and so on. Key names can be single characters, two-key
 chords like `ZZ`, modifier forms like `Ctrl-n` / `Alt-x`, named keys like
 `Esc`, `Enter`, `Tab`, arrows, `Page-Up`, `Page-Down`, or `F1` through `F24`.
 
@@ -364,6 +364,7 @@ chords like `ZZ`, modifier forms like `Ctrl-n` / `Alt-x`, named keys like
 | `yb` | copy current body only (no priority, dates, projects, contexts, `key:value`) |
 | `m` | add a note file and append `note:<file>` to the current task |
 | `M` | edit the current task's note with `$EDITOR` |
+| `Enter` | open the current task's `url:` link in `$BROWSER` |
 | `u` | undo (50 levels) |
 
 ### Edit dialog
@@ -440,6 +441,15 @@ existing note for the current task using `$EDITOR`; if no matching `note:`
 token is present, tuxedo leaves the task unchanged and flashes a hint. The
 add-on environment variables are honored when present: `TODO_NOTES_DIR`,
 `TODO_NOTE_TAG`, `TODO_NOTE_TEMPLATE`, and `TODO_NOTE_EXT`.
+
+Add a link to a task with a `url:` token, e.g.
+`Read the RFC url:https://www.rfc-editor.org/rfc/rfc9110`, then press `Enter`
+on it to open the link in `$BROWSER` (a `url:` value without a scheme gets
+`https://`). If the task has no `url:` token, the first bare `http(s)://` link
+is opened instead. `$BROWSER` may be a colon-separated list (the first entry is
+used) and may contain `%s` as the URL placeholder; when it is unset, tuxedo
+falls back to `xdg-open` (Linux), `open` (macOS), or `start` (Windows). The
+browser is launched in the background, so tuxedo stays on screen.
 
 Copy uses the OSC 52 terminal escape, so it works locally and over SSH on
 any terminal that supports it (kitty, alacritty, wezterm, iTerm2, foot,

@@ -78,6 +78,11 @@ pub const ENTRIES: &[PaletteEntry] = &[
         action: Action::EditNote,
     },
     PaletteEntry {
+        label: "open url in browser",
+        keys: "Enter",
+        action: Action::OpenUrl,
+    },
+    PaletteEntry {
         label: "undo",
         keys: "u",
         action: Action::Undo,
@@ -545,6 +550,7 @@ mod tests {
             Action::CopyBody,
             Action::AddNote,
             Action::EditNote,
+            Action::OpenUrl,
             Action::EscapeStack,
             Action::OpenShare,
             Action::OpenThemePicker,

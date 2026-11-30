@@ -18,7 +18,7 @@ use tuxedo::config::Config;
 use tuxedo::keybinds::{KeyBindings, ResolvedKey};
 use tuxedo::theme;
 use tuxedo::ui::hyperlinks;
-use tuxedo::{clipboard, todo, ui, update};
+use tuxedo::{browser, clipboard, todo, ui, update};
 
 const EVENT_POLL: Duration = Duration::from_millis(250);
 
@@ -210,8 +210,12 @@ fn run(mut terminal: DefaultTerminal, app: &mut App, keybinds: &KeyBindings) -> 
         if event::poll(timeout)? {
             match event::read()? {
                 Event::Key(key) if key.kind == KeyEventKind::Press => {
-                    if let ActionEffect::EditNote { name, path } = handle_key(app, key, keybinds) {
-                        edit_note_with_editor(&mut terminal, app, &name, &path);
+                    match handle_key(app, key, keybinds) {
+                        ActionEffect::EditNote { name, path } => {
+                            edit_note_with_editor(&mut terminal, app, &name, &path);
+                        }
+                        ActionEffect::OpenUrl { url } => open_url_in_browser(app, &url),
+                        ActionEffect::None => {}
                     }
                     dirty = true;
                 }
@@ -242,6 +246,14 @@ fn run(mut terminal: DefaultTerminal, app: &mut App, keybinds: &KeyBindings) -> 
 enum ActionEffect {
     None,
     EditNote { name: String, path: PathBuf },
+    OpenUrl { url: String },
+}
+
+fn open_url_in_browser(app: &mut App, url: &str) {
+    match browser::open(url) {
+        Ok(()) => app.flash(format!("opened {url}")),
+        Err(e) => app.flash(format!("browser failed: {e}")),
+    }
 }
 
 fn edit_note_with_editor(terminal: &mut DefaultTerminal, app: &mut App, name: &str, path: &Path) {
@@ -844,6 +856,7 @@ fn resolve_normal_key(app: &mut App, key: KeyEvent, keybinds: &KeyBindings) -> O
         KeyCode::Char('x') => Action::ToggleComplete,
         KeyCode::Char('m') => Action::AddNote,
         KeyCode::Char('M') => Action::EditNote,
+        KeyCode::Enter => Action::OpenUrl,
         // 'dd' chord. First press arms; second fires.
         KeyCode::Char('d') if app.chord.toggle('d') => Action::Delete,
         // 'yy' chord copies the whole line; 'yb' (after 'y' is armed) copies
@@ -1016,6 +1029,11 @@ fn apply_action(app: &mut App, action: Action) -> ActionEffect {
         Action::EditNote => {
             if let Some((name, path)) = app.edit_note_for_current() {
                 return ActionEffect::EditNote { name, path };
+            }
+        }
+        Action::OpenUrl => {
+            if let Some(url) = app.url_for_current() {
+                return ActionEffect::OpenUrl { url };
             }
         }
         Action::BeginSearch => {
@@ -1421,6 +1439,31 @@ mod tests {
                 path: expected
             }
         );
+    }
+
+    #[test]
+    fn enter_resolves_to_open_url() {
+        let mut app = build_app();
+        let enter = KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE);
+        assert_eq!(resolve(&mut app, enter), Some(Action::OpenUrl));
+    }
+
+    #[test]
+    fn open_url_action_returns_browser_effect() {
+        let mut app = build_app_with_archive("read docs url:https://example.com/x\n", None);
+        assert_eq!(
+            apply_action(&mut app, Action::OpenUrl),
+            ActionEffect::OpenUrl {
+                url: "https://example.com/x".to_string()
+            }
+        );
+    }
+
+    #[test]
+    fn open_url_action_flashes_when_task_has_no_url() {
+        let mut app = build_app_with_archive("plain task\n", None);
+        assert_eq!(apply_action(&mut app, Action::OpenUrl), ActionEffect::None);
+        assert!(app.flash_active().is_some_and(|m| m.contains("no url")));
     }
 
     #[cfg(unix)]

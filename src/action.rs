@@ -53,6 +53,8 @@ pub enum Action {
     AddNote,
     /// Open the current task's existing note in `$EDITOR`.
     EditNote,
+    /// Open the current task's `url:` link in `$BROWSER` (Enter).
+    OpenUrl,
     EscapeStack,
     /// Open the phone-capture overlay (QR + URL). First invocation lazily
     /// binds the HTTP server; subsequent invocations just re-show the
@@ -110,6 +112,7 @@ impl Action {
             "copy_body" => Some(Self::CopyBody),
             "add_note" | "note" => Some(Self::AddNote),
             "edit_note" | "note_edit" => Some(Self::EditNote),
+            "open_url" | "url" => Some(Self::OpenUrl),
             "escape_stack" | "escape" => Some(Self::EscapeStack),
             "open_share" | "share" => Some(Self::OpenShare),
             "open_theme_picker" | "theme_picker" => Some(Self::OpenThemePicker),
